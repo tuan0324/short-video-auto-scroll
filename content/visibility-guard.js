@@ -50,6 +50,10 @@
 
   document.addEventListener('visibilitychange', blockEventIfActive, true);
   document.addEventListener('webkitvisibilitychange', blockEventIfActive, true);
+  document.addEventListener('blur', blockEventIfActive, true);
+  document.addEventListener('focusout', blockEventIfActive, true);
+  document.addEventListener('freeze', blockEventIfActive, true);
   window.addEventListener('visibilitychange', blockEventIfActive, true);
   window.addEventListener('blur', blockEventIfActive, true);
+  window.addEventListener('pagehide', blockEventIfActive, true);
 })();
