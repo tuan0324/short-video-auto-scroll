@@ -257,7 +257,8 @@
   }
 
   function dispatchArrowDown(targetEl) {
-    const targets = [targetEl, document.body, document].filter(Boolean);
+    const targets = [targetEl, document.activeElement, document.body, document, window].filter(Boolean);
+    const seen = new Set();
     const eventInit = {
       key: 'ArrowDown',
       code: 'ArrowDown',
@@ -266,11 +267,19 @@
       bubbles: true,
       cancelable: true
     };
-    const primary = targets[0];
-    if (!primary) return false;
-    primary.dispatchEvent(new KeyboardEvent('keydown', eventInit));
-    primary.dispatchEvent(new KeyboardEvent('keyup', eventInit));
-    return true;
+    let dispatched = false;
+    for (const target of targets) {
+      if (seen.has(target)) continue;
+      seen.add(target);
+      try {
+        target.dispatchEvent(new KeyboardEvent('keydown', eventInit));
+        target.dispatchEvent(new KeyboardEvent('keyup', eventInit));
+        dispatched = true;
+      } catch (_) {
+        // Ignore targets that reject synthetic KeyboardEvent
+      }
+    }
+    return dispatched;
   }
 
   function scrollNearestContainer(video) {
@@ -377,7 +386,7 @@
       id: 'facebook-reels',
       name: 'Facebook Reels',
       isMatch(url) {
-        return /^https?:\/\/(www\.|m\.|web\.)?facebook\.com\/reels?\b/i.test(url);
+        return /^https?:\/\/(www\.|m\.|web\.)?facebook\.com\/(reels?\b|share\/r\/)/i.test(url);
       },
       findActiveVideo() {
         return findBestVideo();
@@ -404,19 +413,21 @@
       },
       advanceNext(video) {
         const clicked = clickFirstMatchingButton([
-          '[aria-label="Next Card" i]',
-          '[aria-label="Thẻ tiếp theo" i]',
-          '[aria-label="Next video" i]',
-          '[aria-label="Video tiếp theo" i]',
-          '[aria-label="Next reel" i]',
-          '[aria-label="Reels tiếp theo" i]',
+          '[aria-label*="Thước phim tiếp theo" i]',
+          '[aria-label*="Thẻ tiếp theo" i]',
+          '[aria-label*="Next Card" i]',
+          '[aria-label*="Next Reel" i]',
+          '[aria-label*="Next video" i]',
+          '[aria-label*="Video tiếp theo" i]',
+          '[aria-label*="Reels tiếp theo" i]',
           '[role="button"][aria-label="Next" i]',
           '[role="button"][aria-label="Tiếp theo" i]'
         ]);
         if (clicked) return 'click-next';
 
-        dispatchArrowDown(document.body);
-        return 'key-down';
+        dispatchArrowDown(video || document.body);
+        scrollNearestContainer(video);
+        return 'key-and-scroll';
       }
     },
     {
