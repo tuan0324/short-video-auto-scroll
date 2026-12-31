@@ -1,60 +1,62 @@
 # Short Video Auto Scroll
 
-Extension trình duyệt (Manifest V3) giúp **tự động chuyển sang video ngắn tiếp theo** khi xem hết hoặc khi gặp quảng cáo — **không cướp chuột**, **không cần focus cửa sổ**, hoạt động ổn định cả khi chuyển tab, thu nhỏ cửa sổ hoặc xem Video Popout (Picture-in-Picture).
+**English** | [Tiếng Việt](README.vi.md)
 
-## Tính năng chính
+A lightweight Manifest V3 browser extension that **automatically advances to the next short video** when playback finishes or when an ad appears — **without hijacking your mouse** and **without requiring window focus**. Works reliably across unfocused split-screen/dual-monitor windows, background tabs, minimized windows, and Picture-in-Picture / Video Popout.
 
-- **Hỗ trợ 4 nền tảng video ngắn**:
+## Features
+
+- **Supports 4 short-video platforms**:
   - YouTube Shorts (`youtube.com/shorts/*`)
   - Facebook Reels (`facebook.com/reel/*`, `facebook.com/reels/*`)
   - TikTok (`tiktok.com/*`)
   - Instagram Reels (`instagram.com/reels/*`, `instagram.com/reel/*`)
-- **Không cướp chuột & không cần focus**: Tương tác trực tiếp qua DOM API (`.click()`, `scrollBy`, sự kiện nội bộ trong tab), không chiếm chuột hệ thống và không đòi cửa sổ trình duyệt phải được focus.
-- **Tự động bỏ qua quảng cáo (Auto-Skip Ads)**: Nhận diện video `Sponsored` / `Được tài trợ` / `Quảng cáo` (hỗ trợ cả tiếng Việt & tiếng Anh, kể cả thẻ quảng cáo góc dưới-trái trên YouTube Shorts và thẻ mã hóa trên Facebook Reels) rồi tự lướt qua kèm cơ chế chống nhảy đúp.
-- **Hoạt động khi ẩn tab / thu nhỏ / Picture-in-Picture**: Kết hợp timer nội bộ, Web Worker, background heartbeat và `visibility-guard` (`MAIN` world) giúp video không bị web tự pause khi bạn chuyển tab hoặc mở cửa sổ nổi (Opera GX Video Popout / PiP).
-- **Bật/Tắt 1 lần dùng chung mọi tab**: Áp dụng tức thì không cần F5, tự động bơm script vào tab đang mở nếu thiếu.
-- **Tùy chỉnh tiện lợi**:
-  - Độ trễ trước khi chuyển video (`0.0s – 3.0s`).
-  - Tự tạm dừng chuyển video khi bạn đang gõ bình luận.
-  - Hiển thị tiến độ phát trực tiếp và bộ đếm số quảng cáo đã bỏ qua.
+- **No mouse hijacking & no focus required**: Advances videos purely through in-tab DOM APIs (`.click()`, `scrollBy`, synthetic internal events), leaving your cursor and active window untouched.
+- **Auto-Skip Ads (`Sponsored` / `Được tài trợ` / `Quảng cáo`)**: Detects sponsored cards (including YouTube Shorts companion ad cards and Facebook obfuscated labels) and skips them automatically with double-skip protection.
+- **Background tab, minimized window & Picture-in-Picture support**: Combines a local timer, Web Worker, extension heartbeat, and an optional `MAIN`-world visibility guard so sites do not auto-pause playback when you switch tabs or use Video Popout (e.g., Opera GX PiP).
+- **Single global On/Off toggle**: Turn it on once and it applies immediately across all supported tabs without needing to refresh the page.
+- **Customizable controls**:
+  - Adjustable advance delay (`0.0s – 3.0s`).
+  - Auto-pause advancing while typing a comment.
+  - Live playback progress bar and skipped-ad counter in the popup.
 
-## Hướng dẫn cài đặt (Chrome / Edge / Brave / Opera GX / Cốc Cốc)
+## Installation (Chrome / Edge / Brave / Opera GX / Cốc Cốc)
 
-1. Tải hoặc clone repository này về máy:
+1. Clone or download this repository:
    ```bash
    git clone https://github.com/tuan0324/short-video-auto-scroll.git
    ```
-2. Mở trang quản lý tiện ích của trình duyệt:
+2. Open your browser's Extensions page:
    - Chrome / Brave / Cốc Cốc: `chrome://extensions`
    - Microsoft Edge: `edge://extensions`
    - Opera / Opera GX: `opera://extensions`
-3. Bật **Developer mode** (*Chế độ dành cho nhà phát triển*).
-4. Bấm **Load unpacked** (*Tải tiện ích đã giải nén*) và chọn thư mục `short-video-auto-scroll`.
-5. Ghim (Pin) icon **Short Video Auto Scroll** lên thanh công cụ và gạt công tắc **Bật** 1 lần duy nhất.
+3. Enable **Developer mode**.
+4. Click **Load unpacked** and select the `short-video-auto-scroll` folder.
+5. Pin **Short Video Auto Scroll** to your toolbar and toggle it **ON** once.
 
-## Cấu trúc thư mục
+## Project Structure
 
 ```text
 short-video-auto-scroll/
-├── manifest.json               # Cấu hình Extension Manifest V3
-├── background.js               # Quản lý trạng thái chung, badge ON, heartbeat & auto-inject
+├── manifest.json               # Manifest V3 configuration
+├── background.js               # Global state, ON badge, heartbeat & auto-injection
 ├── content/
-│   ├── visibility-guard.js     # Giữ trạng thái visible (MAIN world) khi ẩn tab
-│   ├── detector.js             # Phát hiện kết thúc video (ended / near-end / loop-wrap)
-│   ├── adapters.js             # Bộ nhận diện nền tảng, nhận diện quảng cáo & chuyển video
-│   └── controller.js           # Điều phối vòng lặp theo dõi, chống nhảy đúp & skip ad
+│   ├── visibility-guard.js     # MAIN-world visibility guard for background playback
+│   ├── detector.js             # Video completion detector (ended / near-end / loop-wrap)
+│   ├── adapters.js             # Platform adapters, ad detection & next-video triggers
+│   └── controller.js           # Playback loop, anti-double-skip cooldown & ad skipping
 ├── popup/
-│   ├── popup.html              # Giao diện điều khiển
-│   ├── popup.css               # Style dark glassmorphism
-│   └── popup.js                # Logic popup & cập nhật trạng thái trực tiếp
-├── icons/                      # Bộ icon PNG (16, 48, 128)
+│   ├── popup.html              # Popup UI markup
+│   ├── popup.css               # Dark glassmorphism styles
+│   └── popup.js                # Popup controller & live status updates
+├── icons/                      # PNG icons (16, 48, 128)
 └── tests/
-    └── detector.test.js        # Unit test chạy bằng Node.js thuần
+    └── detector.test.js        # Zero-dependency Node.js unit tests
 ```
 
-## Chạy kiểm thử (Unit Tests)
+## Running Tests
 
-Yêu cầu Node.js >= 18:
+Requires Node.js >= 18:
 
 ```bash
 node tests/detector.test.js
