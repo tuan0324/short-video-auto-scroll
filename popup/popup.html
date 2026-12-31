@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Short Video Auto Scroll</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" id="brandIcon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14" />
+            <path d="m19 12-7 7-7-7" />
+          </svg>
+        </div>
+        <div>
+          <h1>Short Auto Scroll</h1>
+          <p class="subtitle">Không cướp chuột • Không cần focus</p>
+        </div>
+      </div>
+
+      <label class="switch switch-lg" title="Bật/tắt toàn bộ extension">
+        <input type="checkbox" id="toggleEnabled" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="status-card">
+      <div class="status-top">
+        <span class="pill pill-platform" id="platformPill">
+          <span class="dot" id="statusDot"></span>
+          <span id="platformText">Đang kiểm tra...</span>
+        </span>
+        <span class="pill pill-ads" id="adsPill" title="Số quảng cáo đã tự động bỏ qua trong tab này">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 4 15 12 5 20 5 4" />
+            <line x1="19" y1="5" x2="19" y2="19" />
+          </svg>
+          <span id="adsSkippedText">0 ad</span>
+        </span>
+      </div>
+
+      <div class="playback-meta">
+        <span class="playback-state" id="playbackText">Đang kết nối tab...</span>
+        <span class="playback-time" id="timeText">0:00 / 0:00</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <label class="setting-row">
+        <div class="setting-left">
+          <div class="setting-icon icon-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 4 15 12 5 20 5 4" />
+              <line x1="19" y1="5" x2="19" y2="19" />
+            </svg>
+          </div>
+          <div>
+            <div class="setting-title">Tự động bỏ qua quảng cáo</div>
+            <div class="setting-desc">Lướt ngay video Sponsored / Được tài trợ</div>
+          </div>
+        </div>
+        <span class="switch switch-sm">
+          <input type="checkbox" id="skipAds" />
+          <span class="slider"></span>
+        </span>
+      </label>
+
+      <label class="setting-row">
+        <div class="setting-left">
+          <div class="setting-icon icon-sky">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </div>
+          <div>
+            <div class="setting-title">Giữ chạy khi ẩn tab / thu nhỏ</div>
+            <div class="setting-desc">Ngăn web tự pause khi bạn chuyển tab</div>
+          </div>
+        </div>
+        <span class="switch switch-sm">
+          <input type="checkbox" id="keepAliveHidden" />
+          <span class="slider"></span>
+        </span>
+      </label>
+
+      <label class="setting-row">
+        <div class="setting-left">
+          <div class="setting-icon icon-violet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="setting-title">Dừng chuyển khi đang gõ chữ</div>
+            <div class="setting-desc">Tránh nhảy video lúc viết bình luận</div>
+          </div>
+        </div>
+        <span class="switch switch-sm">
+          <input type="checkbox" id="pauseWhenTyping" />
+          <span class="slider"></span>
+        </span>
+      </label>
+
+      <div class="slider-card">
+        <div class="slider-header">
+          <div class="setting-left">
+            <div class="setting-icon icon-emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <label for="delayRange" class="setting-title">Độ trễ trước khi chuyển</label>
+          </div>
+          <span class="delay-badge" id="delayValue">0.3s</span>
+        </div>
+        <input
+          type="range"
+          id="delayRange"
+          min="0"
+          max="3000"
+          step="100"
+          value="300"
+        />
+      </div>
+    </section>
+
+    <footer class="footer">
+      YouTube Shorts • Facebook Reels • TikTok • Instagram Reels
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
