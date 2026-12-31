@@ -29,6 +29,7 @@
   let localTimer = null;
   let workerTimer = null;
   let heartbeatPort = null;
+  let heartbeatReconnectTimer = null;
   let boundVideo = null;
 
   function getVideoId(video) {
@@ -174,6 +175,30 @@
     }
   }
 
+  function connectHeartbeatPort() {
+    if (!state.enabled || !chrome.runtime?.id) return;
+    if (heartbeatReconnectTimer) {
+      clearTimeout(heartbeatReconnectTimer);
+      heartbeatReconnectTimer = null;
+    }
+    try {
+      heartbeatPort = chrome.runtime.connect({ name: 'svas-heartbeat' });
+      heartbeatPort.onMessage.addListener((msg) => {
+        if (msg?.type === 'HEARTBEAT_TICK') {
+          evaluateCurrentVideo(false);
+        }
+      });
+      heartbeatPort.onDisconnect.addListener(() => {
+        heartbeatPort = null;
+        if (state.enabled && chrome.runtime?.id) {
+          heartbeatReconnectTimer = setTimeout(connectHeartbeatPort, 1000);
+        }
+      });
+    } catch (_) {
+      heartbeatPort = null;
+    }
+  }
+
   function startTimers() {
     stopTimers();
 
@@ -198,20 +223,8 @@
       workerTimer = null;
     }
 
-    // 3. Background service worker port heartbeat (immune to page CSP & tab throttling)
-    try {
-      heartbeatPort = chrome.runtime.connect({ name: 'svas-heartbeat' });
-      heartbeatPort.onMessage.addListener((msg) => {
-        if (msg?.type === 'HEARTBEAT_TICK') {
-          evaluateCurrentVideo(false);
-        }
-      });
-      heartbeatPort.onDisconnect.addListener(() => {
-        heartbeatPort = null;
-      });
-    } catch (_) {
-      heartbeatPort = null;
-    }
+    // 3. Background service worker port heartbeat (immune to page CSP & tab throttling, auto-reconnects)
+    connectHeartbeatPort();
   }
 
   function stopTimers() {
@@ -222,6 +235,10 @@
     if (workerTimer) {
       workerTimer.terminate();
       workerTimer = null;
+    }
+    if (heartbeatReconnectTimer) {
+      clearTimeout(heartbeatReconnectTimer);
+      heartbeatReconnectTimer = null;
     }
     if (heartbeatPort) {
       try {
