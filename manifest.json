@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Short Video Auto Scroll",
   "version": "1.0.0",
-  "description": "Tự động chuyển video ngắn (YouTube Shorts, Facebook Reels, TikTok, Instagram Reels) không cướp chuột, không cần focus cửa sổ.",
+  "description": "Auto-advance YouTube Shorts, Facebook Reels, TikTok & Instagram Reels without hijacking your mouse or requiring window focus.",
   "permissions": [
     "storage",
     "tabs",
