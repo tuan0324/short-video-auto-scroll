@@ -1,0 +1,31 @@
+# Privacy Policy — Short Video Auto Scroll
+
+**Last updated:** 2026-12-31
+
+Short Video Auto Scroll respects your privacy. This extension operates **100% locally** inside your browser.
+
+## Data Collection
+
+- We do **not** collect, store, sell, or transmit any personal data, browsing history, account information, or video watch history.
+- We do **not** use analytics, telemetry, tracking pixels, or third-party servers.
+- No network requests are made by this extension.
+
+## Local Storage
+
+The extension uses `chrome.storage.local` solely to save your preferences on your own device:
+- Global On/Off state
+- Advance delay (in milliseconds)
+- Feature toggles (auto-skip sponsored cards, background tab keep-alive, pause while typing)
+
+This data never leaves your browser.
+
+## Permissions Used
+
+- **`storage`**: Saves your extension settings locally.
+- **`tabs`**: Detects supported short-video tabs and displays live status in the popup.
+- **`scripting`** & **host permissions** (`youtube.com`, `facebook.com`, `tiktok.com`, `instagram.com`): Injects the auto-scroll controller into supported short-video pages so toggling On/Off works immediately without reloading the page.
+
+## Contact
+
+If you have any questions about this privacy policy, please open an issue at:
+https://github.com/tuan0324/short-video-auto-scroll/issues
